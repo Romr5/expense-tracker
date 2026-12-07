@@ -1,0 +1,12 @@
+node_modules/
+dist/
+build/
+.env
+.env.*
+!.env.example
+*.db
+*.db-shm
+*.db-wal
+*.pdf
+backend/data/
+.DS_Store
