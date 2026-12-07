@@ -1,5 +1,5 @@
 const express = require('express');
-const { hashPassword, verifyPassword, signToken } = require('../utils/security');
+const { hashPassword, verifyPassword, signToken, verifyToken } = require('../utils/security');
 const { HttpError } = require('../utils/constants');
 
 function serializeUser(userRow) {
@@ -79,6 +79,18 @@ function createAuthRouter(db, requireAuth) {
   });
 
   router.post('/logout', (req, res) => {
+    const authHeader = req.headers.authorization || '';
+    if (authHeader.startsWith('Bearer ')) {
+      const decoded = verifyToken(authHeader.slice(7).trim());
+      if (decoded && decoded.jti && decoded.exp) {
+        const now = Math.floor(Date.now() / 1000);
+        db.prepare('DELETE FROM revoked_tokens WHERE expires_at < ?').run(now);
+        db.prepare('INSERT OR IGNORE INTO revoked_tokens (jti, expires_at) VALUES (?, ?)').run(
+          decoded.jti,
+          decoded.exp
+        );
+      }
+    }
     return res.status(200).json({ message: 'Logged out successfully.' });
   });
 

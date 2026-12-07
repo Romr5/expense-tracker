@@ -55,7 +55,7 @@ cd backend
 npm install
 ```
 
-Optional: copy `.env.example` to `.env` and set your own `JWT_SECRET` so tokens stay valid across server restarts.
+Copy `.env.example` to `.env` (or set environment variables) before running in production. `JWT_SECRET` is required when `NODE_ENV=production`; in development it falls back to a random per-process key so no static secret is committed.
 
 ```bash
 npm start
@@ -81,7 +81,9 @@ npm run dev
 
 Open `http://localhost:5173`. Vite forwards `/api/*` requests to `http://localhost:5000`.
 
-You can register a new account or click **Continue with Demo Account** on the login screen to try it with pre-seeded data.
+### Demo Account
+
+On first startup, the backend seeds a sample **demo account** (`demo@expensetracker.com` / `demo1234`) with multi-month expenses and sample category budgets so you can test charts, budget alerts, and spending insights immediately. You can sign into it using the **Continue with Demo Account** button on the login page or register your own account.
 
 ## API Endpoints
 
@@ -94,7 +96,7 @@ Protected routes expect an `Authorization: Bearer <token>` header.
 ### Auth
 - `POST /api/auth/register` - create an account (`201`, `400`, `409`)
 - `POST /api/auth/login` - log in and get a JWT (`200`, `400`, `401`)
-- `POST /api/auth/logout` - log out (`200`)
+- `POST /api/auth/logout` - revoke current JWT server-side and log out (`200`)
 - `GET /api/auth/me` - fetch current user (`200`, `401`)
 
 ### Expenses

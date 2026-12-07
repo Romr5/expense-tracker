@@ -194,5 +194,15 @@ test('Expense Tracker API: auth, CRUD, validation, filter/search, summary, budge
 
   const getDeletedRes = await fetch(`${srv.baseUrl}/api/expenses/${e2.id}`, { headers: authHeaders });
   assert.equal(getDeletedRes.status, 404);
+
+  // 12. Logout revokes JWT on the server
+  const logoutRes = await fetch(`${srv.baseUrl}/api/auth/logout`, {
+    method: 'POST',
+    headers: authHeaders,
+  });
+  assert.equal(logoutRes.status, 200);
+
+  const afterLogoutRes = await fetch(`${srv.baseUrl}/api/expenses`, { headers: authHeaders });
+  assert.equal(afterLogoutRes.status, 401);
 });
 

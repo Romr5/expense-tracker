@@ -1,5 +1,9 @@
 const crypto = require('crypto');
 
+if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
+  throw new Error('JWT_SECRET environment variable is required in production.');
+}
+
 const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex');
 const TOKEN_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
@@ -36,7 +40,8 @@ function fromBase64Url(str) {
 function signToken(payload, ttlSeconds = TOKEN_TTL_SECONDS) {
   const header = toBase64Url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
   const now = Math.floor(Date.now() / 1000);
-  const body = toBase64Url(JSON.stringify({ ...payload, iat: now, exp: now + ttlSeconds }));
+  const jti = crypto.randomUUID();
+  const body = toBase64Url(JSON.stringify({ ...payload, jti, iat: now, exp: now + ttlSeconds }));
   const signature = crypto
     .createHmac('sha256', JWT_SECRET)
     .update(`${header}.${body}`)

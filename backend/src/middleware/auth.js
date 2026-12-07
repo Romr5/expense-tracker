@@ -14,6 +14,15 @@ function createAuthMiddleware(db) {
       return next(new HttpError(401, 'Invalid or expired session token.'));
     }
 
+    if (decoded.jti) {
+      const revoked = db
+        .prepare('SELECT 1 FROM revoked_tokens WHERE jti = ?')
+        .get(decoded.jti);
+      if (revoked) {
+        return next(new HttpError(401, 'Session has been logged out. Please sign in again.'));
+      }
+    }
+
     const user = db
       .prepare('SELECT id, name, email, monthly_budget FROM users WHERE id = ?')
       .get(decoded.sub);
@@ -27,6 +36,10 @@ function createAuthMiddleware(db) {
       name: user.name,
       email: user.email,
       monthlyBudget: user.monthly_budget,
+    };
+    req.auth = {
+      jti: decoded.jti || null,
+      exp: decoded.exp || null,
     };
 
     return next();
